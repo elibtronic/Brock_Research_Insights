@@ -11,24 +11,29 @@ def get_data():
 
 def page_intro():
 	st.markdown("# Research Insights")
-	st.write("_Last updated: November 4, 2026._")
+	st.write("_Last updated: November 20, 2026._")
 	st.write(
 	"""
 	
-	This app shows and describes some interesting details found in the publication output of Brock University as well as describes the importance of Open Access publication. Please use the menu on the left to navigate.
+	This site shares some interesting details about the publication output of Brock University as well as describes the importance of Open Access publication and what Brock Library is doing to increase the reach of journal articles published by Brock scholars. 
 	
-	
-	This data is collected and analyzed by the Research Lifecycle Department in the Library. It is source primarily from [OpenAlex](https://openalex.org/) and yearly information is presented by acadmic year, IE. July 1, to June 30. It only show journal articles published by Brock affiliated authors.
+	_Please use the menu on the left to navigate._
 	
 	""")
 	
-	st.download_button(
-	label = "Download Data",
-	data = df.to_csv().encode("utf-8"),
-	file_name = "brock_research_insights",
-	mime = "text/csv",
-	icon = ":material/download:"
-	)
+	with st.expander("More information about how we build this"):
+		st.write("""
+		The data used is collected and analyzed by the Research Lifecycle Department in the Library. It is source primarily from [OpenAlex](https://openalex.org/) and yearly information is presented by acadmic year, IE. July 1, to June 30. Further, it only show journal articles published by Brock affiliated authors.
+	
+		""")
+	
+		st.download_button(
+		label = "Download Data",
+		data = df.to_csv().encode("utf-8"),
+		file_name = "brock_research_insights",
+		mime = "text/csv",
+		icon = ":material/download:"
+		)
 
 	st.write("""
 	
@@ -109,7 +114,7 @@ def page_green_pathways():
 	
 	st.write("""
 	
-	Often when you publish an article there is a way to create an _open access_ version of your publication **without paying a fee**! We can this a **Green Open Access** pathway. The only catch is that you might need to share the _Preprint_ or _Postprint_ version of your paper to accomplish this. Our [Depositing an Open Access Version of Your Publications](https://researchguides.library.brocku.ca/getting-your-research-out/depositing-open-access) guide can explain how this works. 
+	Often when you publish an article there is a way to create an _open access_ version of your publication **without paying a fee**! We can this a **Green Open Access** pathway. The only catch is that you might need to share the _Preprint_ or _Postprint_ version of your paper to accomplish this. Please consult the [Check My Paper](page_check_doi) page to see the exact Open Access status of an article and to connect through to our Green Open Access service. 
 	
 	Every year during _Open Access Week_ we ask Brock researchers to consider submitting a Green Open Access version of their paper. We only ask in cases were this can be done for free, and for when the Brock reseacher is the primarly author. This charts shows how many emails we sent for each year and how many submissions we received within one month of that ask.
 	
@@ -164,12 +169,12 @@ def page_check_doi():
 	st.write("""
 	### Open Access Status of my Paper
 	
-	Having research accessible by making it Open Access is critical for acessibility as well as increating the reach of your work. This lookup will provide you with some information about a DOI. This will be able to tell you if an Open Access version of your papers exists already. This is particularly useful if you need to determine if your paper meets Tri-Council Open Access requirements.
+	Having research accessible by making it Open Access is critical for acessibility as well as increating the reach of your work. This lookup will provide you with some information about a DOI associated with a journal article. It will be able to tell you if an Open Access version of your papers exists already. This is particularly useful if you need to determine if your paper meets Tri-Council Open Access requirements.
 	
 	""")
 
-	doi_in = st.text_input("📄 DOI", "https://doi.org/10.1080/13607863.2025.2532666")
-	if st.button("Look Up Info",type="primary"):		
+	doi_in = st.text_input("📄 DOI", "10.1016/j.ijme.2017.01.003")
+	if st.button("Look Up",type="primary"):		
 		st.write("Retrieving info for: "+doi_in+" ...")
 		try:
 			res = requests.get("https://api.openalex.org/works/"+doi_in)
@@ -179,7 +184,7 @@ def page_check_doi():
 				st.write("... entitled: " + dj["title"]+".")
 			
 			if dj["primary_location"]["source"].get("display_name"):
-				st.write("... publishing in: " + dj["primary_location"]["source"]["display_name"])
+				st.write("... published in: " + dj["primary_location"]["source"]["display_name"])
 			
 			if dj.get("publication_date"):
 				st.write("... from: " + dj["publication_date"]+".")
