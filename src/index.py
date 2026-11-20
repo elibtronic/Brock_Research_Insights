@@ -2,6 +2,7 @@ import streamlit as st
 import plotly.express as px
 import requests
 import pandas as pd
+from urllib.parse import urlparse
 
 @st.cache_data(ttl=3600, show_spinner="Please wait, downloadin data...", show_time=True)
 def get_data():
@@ -14,7 +15,8 @@ def page_intro():
 	st.write(
 	"""
 	
-	This app shows and describes some interesting details found in the publication output of Brock University. Please use the menu on the left to navigate. 
+	This app shows and describes some interesting details found in the publication output of Brock University as well as describes the importance of Open Access publication. Please use the menu on the left to navigate.
+	
 	
 	This data is collected and analyzed by the Research Lifecycle Department in the Library. It is source primarily from [OpenAlex](https://openalex.org/) and yearly information is presented by acadmic year, IE. July 1, to June 30. It only show journal articles published by Brock affiliated authors.
 	
@@ -157,6 +159,60 @@ def page_reading_list():
 	
 	""")
 
+def page_check_doi():
+	
+	st.write("""
+	### Open Access Status of my Paper
+	
+	Having research accessible by making it Open Access is critical for acessibility as well as increating the reach of your work. This lookup will provide you with some information about a DOI. This will be able to tell you if an Open Access version of your papers exists already. This is particularly useful if you need to determine if your paper meets Tri-Council Open Access requirements.
+	
+	""")
+
+	doi_in = st.text_input("📄 DOI", "https://doi.org/10.1080/13607863.2025.2532666")
+	if st.button("Look Up Info",type="primary"):		
+		st.write("Retrieving info for: "+doi_in+" ...")
+		try:
+			res = requests.get("https://api.openalex.org/works/"+doi_in)
+			dj = res.json()
+			
+			if dj.get("title"):
+				st.write("... entitled: " + dj["title"]+".")
+			
+			if dj["primary_location"]["source"].get("display_name"):
+				st.write("... publishing in: " + dj["primary_location"]["source"]["display_name"])
+			
+			if dj.get("publication_date"):
+				st.write("... from: " + dj["publication_date"]+".")
+			
+			if dj.get('funders'):
+				for funder in dj['funders']:
+					st.write("... funded by: " + funder['display_name']+".")
+			
+			if dj.get('apc_list'):
+				if dj['apc_list'].get('value_usd'):
+					st.write("... with APC of: " + str(dj['apc_list']['value_usd'])+ " USD.")
+			
+			
+			st.write("Here is what I can tell you... ")
+			if dj["open_access"]["is_oa"] == False:
+				
+				#need to trim doi if it comes in with https, to get the link to Green OA to work
+				if doi_in.startswith("https:") or doi_in.startswith("http:"):
+					doi_c = doi_in.split("/")
+					doi_c = "/".join(doi_c[3:])
+				else:
+					doi_c  = doi_in
+
+				st.write("⛔ This paper is **not** Open Access. You might be able to make this create an Open Access version of this work using our [Green Open Access Service](https://researchguides.library.brocku.ca/getting-your-research-out/green-open-access/?doi="+doi_c+")")
+			else:
+				st.write("✅ This paper is **Open Access**")
+			st.write("More information about this item from [OpenAlex]("+dj["id"]+")")
+		except:
+			st.write("☠ Sorry, could not retrieve information for this item ☠")
+		
+		#st.write(dj)
+	
+
 
 	
 		
@@ -165,6 +221,7 @@ df = get_data()
 st.image("images/logo.png")
 pg = st.navigation([
 	st.Page(page_intro, title="Brock Research Insights"),
+	st.Page(page_check_doi, title="Check My Paper", icon="📄"),
 	st.Page(page_total,title="Total Publications",icon="📘"),
 	st.Page(page_apc,title="Article Processing Charges",icon="💲"),
 	st.Page(page_green_pathways,title="Green Pathways", icon="📗"),
