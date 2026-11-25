@@ -184,6 +184,13 @@ def page_check_doi():
 			else:
 				doi_c  = doi_in
 			
+			
+			#Log it!
+			form_data = {
+				"entry.2014634859": doi_in,
+			}
+			log = requests.post("https://docs.google.com/forms/d/e/1FAIpQLSfxdcJbmDk-p3jL3W1BYLMijDWNSBkZXQ-cjqC9N3BFj6BlMg/formResponse",data=form_data)
+			
 			res = requests.get("https://api.openalex.org/works/"+doi_in)
 			dj = res.json()
 			
