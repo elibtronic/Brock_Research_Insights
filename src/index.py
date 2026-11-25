@@ -167,16 +167,23 @@ def page_reading_list():
 def page_check_doi():
 	
 	st.write("""
-	### Open Access Status of my Paper
+	### What is the status of my paper?
 	
-	Having research accessible by making it Open Access is critical for acessibility as well as increating the reach of your work. This lookup will provide you with some information about a DOI associated with a journal article. It will be able to tell you if an Open Access version of your papers exists already. This is particularly useful if you need to determine if your paper meets Tri-Council Open Access requirements.
+	Having research accessible by making it Open Access is critical for acessibility as well as increating the reach of your work. This lookup will provide you with some information about a DOI associated with a journal article. It will be able to tell you if an Open Access version of your papers exists already. It will also tell you some other dynamics of your piece such as funders details, and APC details if known.	This is particularly useful if you need to determine if your paper meets Tri-Council Open Access requirements.
 	
 	""")
-
+	#10.1016/j.ijme.2017.01.003
 	doi_in = st.text_input("📄 DOI", "10.1016/j.ijme.2017.01.003")
 	if st.button("Look Up",type="primary"):		
-		st.write("Retrieving info for: "+doi_in+" ...")
+		st.write("#### Retrieving info for: "+doi_in+" ...")
 		try:
+			#need to trim doi if it comes in with https, to get the link to Green OA to work
+			if doi_in.startswith("https:") or doi_in.startswith("http:"):
+				doi_c = doi_in.split("/")
+				doi_c = "/".join(doi_c[3:])
+			else:
+				doi_c  = doi_in
+			
 			res = requests.get("https://api.openalex.org/works/"+doi_in)
 			dj = res.json()
 			
@@ -198,20 +205,18 @@ def page_check_doi():
 					st.write("... with APC of: " + str(dj['apc_list']['value_usd'])+ " USD.")
 			
 			
-			st.write("Here is what I can tell you... ")
-			if dj["open_access"]["is_oa"] == False:
-				
-				#need to trim doi if it comes in with https, to get the link to Green OA to work
-				if doi_in.startswith("https:") or doi_in.startswith("http:"):
-					doi_c = doi_in.split("/")
-					doi_c = "/".join(doi_c[3:])
-				else:
-					doi_c  = doi_in
-
-				st.write("⛔ This paper is **not** Open Access. You might be able to make this create an Open Access version of this work using our [Green Open Access Service](https://researchguides.library.brocku.ca/getting-your-research-out/green-open-access/?doi="+doi_c+")")
+			st.write("### Here is what I can tell you... ")
+			
+			if dj.get("primary_location"):
+				if dj["primary_location"].get("is_oa") == False:
+					st.write("⛔ The publisher version: "+dj["primary_location"].get("landing_page_url")+" of this work does not appear to be **Open Access**")
+			
+			if dj.get("best_oa_location"):
+				if dj["best_oa_location"].get("is_oa"):
+					if dj["best_oa_location"]["is_oa"] == True:
+						st.write("✅ Good new. There is an **Open Acess** version of this paper: "+dj["best_oa_location"].get("landing_page_url"))
 			else:
-				st.write("✅ This paper is **Open Access**")
-			st.write("More information about this item from [OpenAlex]("+dj["id"]+")")
+				st.write("⛔ This _no_ **Open Access** version of this paper! You might be able to make this create an Open Access version of this work using our [Green Open Access Service](https://researchguides.library.brocku.ca/getting-your-research-out/green-open-access/?doi="+doi_c+")")						
 		except:
 			st.write("☠ Sorry, could not retrieve information for this item ☠")
 		
