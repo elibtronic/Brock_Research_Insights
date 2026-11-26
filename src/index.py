@@ -11,7 +11,7 @@ def get_data():
 
 def page_intro():
 	st.markdown("# Research Insights")
-	st.write("_Last updated: November 20, 2026._")
+	st.write("_Last updated: November 26, 2026._")
 	st.write(
 	"""
 	
@@ -169,7 +169,9 @@ def page_check_doi():
 	st.write("""
 	### What is the status of my paper?
 	
-	Having research accessible by making it Open Access is critical for acessibility as well as increating the reach of your work. This lookup will provide you with some information about a DOI associated with a journal article. It will be able to tell you if an Open Access version of your papers exists already. It will also tell you some other dynamics of your piece such as funders details, and APC details if known.	This is particularly useful if you need to determine if your paper meets Tri-Council Open Access requirements.
+	Making journal article publications Open Access is critical for accessibility as well as increating the reach of your work. This lookup app will provide you with some information about any journal article DOI you provide it. It will be able to tell you if an Open Access version of the paper exists, funder details, APCs associated with the journal, and provide you with a link to our _Green Open Access_ service if there is no Open Access version found. This lookup is particularly useful if you need to determine if your paper meets Tri-Council Open Access requirements.
+	
+	Please see our [Getting Your Research Out](https://researchguides.library.brocku.ca/getting-your-research-out) guide for more details.
 	
 	""")
 	#10.1016/j.ijme.2017.01.003
