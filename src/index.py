@@ -209,7 +209,7 @@ def page_check_doi():
 			
 			if dj.get('apc_list'):
 				if dj['apc_list'].get('value_usd'):
-					st.write("... with APC of: " + str(dj['apc_list']['value_usd'])+ " USD.")
+					st.write("... this journal typically has an APC of: " + str(dj['apc_list']['value_usd'])+ " USD.")
 			
 			
 			st.write("### Here is what I can tell you... ")
